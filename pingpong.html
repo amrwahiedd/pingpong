@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="بنج تيبل">
+<title>بنج تيبل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface2: #1e1e1e;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f0f0;
+  --text2: #888;
+  --text3: #555;
+  --green: #00e676;
+  --green-dim: rgba(0,230,118,0.12);
+  --green-dim2: rgba(0,230,118,0.06);
+  --red: #ff5252;
+  --red-dim: rgba(255,82,82,0.1);
+  --accent: #00e676;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;overscroll-behavior:none;}
+body{display:flex;flex-direction:column;min-height:100vh;}
+
+.app{max-width:430px;margin:0 auto;width:100%;padding:0 0 2rem;flex:1;display:flex;flex-direction:column;}
+
+/* header */
+.header{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--border);}
+.header-top{display:flex;align-items:center;justify-content:space-between;}
+.logo{font-size:22px;font-weight:900;letter-spacing:-0.5px;}
+.logo span{color:var(--green);}
+.hist-btn{background:none;border:1px solid var(--border2);border-radius:20px;padding:6px 14px;font-size:12px;font-family:'Cairo',sans-serif;color:var(--text2);cursor:pointer;transition:.15s;}
+.hist-btn:hover{border-color:var(--green);color:var(--green);}
+.header-sub{font-size:13px;color:var(--text3);margin-top:4px;}
+
+/* screens */
+.screen{display:none;flex:1;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* setup */
+.setup-body{padding:1.25rem;flex:1;}
+.section-label{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.75rem;}
+.player-grid{display:flex;flex-direction:column;gap:6px;margin-bottom:1rem;}
+.player-row{display:flex;align-items:center;gap:8px;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.pnum{width:28px;height:28px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text3);flex-shrink:0;font-weight:700;}
+.player-row input{flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:15px;font-family:'Cairo',sans-serif;background:var(--surface);color:var(--text);outline:none;transition:.15s;}
+.player-row input:focus{border-color:var(--green);background:var(--green-dim2);}
+.player-row input::placeholder{color:var(--text3);}
+.rm{width:28px;height:28px;border-radius:50%;background:none;border:1px solid var(--border);cursor:pointer;font-size:16px;color:var(--text3);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s;font-family:monospace;}
+.rm:hover{background:var(--red-dim);border-color:var(--red);color:var(--red);}
+.add-player-btn{width:100%;padding:10px;border:1px dashed var(--border2);border-radius:10px;background:none;cursor:pointer;font-size:13px;font-family:'Cairo',sans-serif;color:var(--text2);margin-bottom:1.5rem;transition:.15s;}
+.add-player-btn:hover{border-color:var(--green);color:var(--green);}
+
+.split-btn{width:100%;padding:14px;background:var(--green);border:none;border-radius:12px;font-size:17px;font-weight:700;font-family:'Cairo',sans-serif;color:#000;cursor:pointer;transition:.15s;letter-spacing:.3px;}
+.split-btn:hover{filter:brightness(1.1);}
+.split-btn:active{transform:scale(.98);}
+.split-btn:disabled{opacity:.3;cursor:not-allowed;}
+.err{font-size:12px;color:var(--red);margin-bottom:.75rem;min-height:18px;text-align:center;}
+
+/* result */
+.result-body{padding:1.25rem;flex:1;overflow-y:auto;}
+.result-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;}
+.result-title{font-size:20px;font-weight:900;}
+.result-meta{font-size:12px;color:var(--text3);}
+.match-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin-bottom:10px;position:relative;overflow:hidden;}
+.match-card::before{content:'';position:absolute;top:0;right:0;width:3px;height:100%;background:var(--green);border-radius:0 14px 14px 0;}
+.match-num{font-size:10px;color:var(--text3);font-weight:700;letter-spacing:1px;margin-bottom:8px;}
+.teams-layout{display:flex;align-items:center;gap:0;}
+.team-side{flex:1;}
+.team-player{font-size:15px;font-weight:600;color:var(--text);line-height:1.5;}
+.vs-circle{width:32px;height:32px;border-radius:50%;background:var(--surface2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text3);font-weight:700;flex-shrink:0;margin:0 8px;}
+.team-side:last-child{text-align:left;}
+.bench-card{background:var(--surface2);border:1px dashed var(--border2);border-radius:12px;padding:.85rem 1rem;margin-bottom:10px;}
+.bench-label{font-size:10px;color:var(--text3);font-weight:700;letter-spacing:1px;margin-bottom:6px;}
+.bench-names{font-size:14px;color:var(--text2);}
+
+.result-actions{display:flex;gap:8px;margin-top:1rem;}
+.action-btn{flex:1;padding:12px;border-radius:12px;font-size:14px;font-weight:700;font-family:'Cairo',sans-serif;cursor:pointer;transition:.15s;border:1px solid var(--border2);background:var(--surface);color:var(--text2);}
+.action-btn:hover{border-color:var(--green);color:var(--green);}
+.action-btn.primary{flex:2;background:var(--green);color:#000;border:none;}
+.action-btn.primary:hover{filter:brightness(1.1);}
+.action-btn:active{transform:scale(.97);}
+
+/* history */
+.hist-body{padding:1.25rem;flex:1;overflow-y:auto;}
+.hist-empty{text-align:center;padding:3rem 1rem;color:var(--text3);font-size:14px;}
+.hist-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.9rem 1rem;margin-bottom:8px;}
+.hist-date{font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:700;letter-spacing:.5px;}
+.hist-match-line{font-size:13px;color:var(--text2);margin-bottom:3px;line-height:1.6;}
+.hist-match-line b{color:var(--text);font-weight:600;}
+.hist-bench{font-size:12px;color:var(--text3);margin-top:4px;}
+
+.back-btn{background:none;border:none;color:var(--text2);cursor:pointer;font-size:13px;font-family:'Cairo',sans-serif;padding:0;margin-bottom:1rem;display:flex;align-items:center;gap:4px;}
+.back-btn:hover{color:var(--green);}
+
+/* install banner */
+.install-banner{margin:0 1.25rem 1rem;background:var(--green-dim);border:1px solid rgba(0,230,118,0.25);border-radius:12px;padding:.85rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.install-text{font-size:13px;color:var(--green);font-weight:600;line-height:1.4;}
+.install-sub{font-size:11px;color:var(--text2);font-weight:400;}
+.install-do{background:var(--green);border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;font-family:'Cairo',sans-serif;color:#000;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+
+/* splash animation */
+.splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity .4s ease;}
+.splash.gone{opacity:0;pointer-events:none;}
+.splash-logo{font-size:48px;font-weight:900;letter-spacing:-1px;animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both;}
+.splash-logo span{color:var(--green);}
+.splash-sub{font-size:14px;color:var(--text3);margin-top:8px;animation:popIn .5s .15s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes popIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+
+<div class="splash" id="splash">
+  <div class="splash-logo">بنج <span>تيبل</span></div>
+  <div class="splash-sub">قسّم الفرق بعدل</div>
+</div>
+
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">بنج <span>تيبل</span></div>
+      <button class="hist-btn" onclick="showHist()">السجل</button>
+    </div>
+    <div class="header-sub">قسّم الفرق بعدل — من غير خناق</div>
+  </div>
+
+  <div id="install-wrap"></div>
+
+  <!-- SETUP -->
+  <div class="screen active" id="s-setup">
+    <div class="setup-body">
+      <div class="section-label">اللاعبين</div>
+      <div class="player-grid" id="player-list"></div>
+      <button class="add-player-btn" onclick="addPlayer()">+ ضيف لاعب</button>
+      <p class="err" id="err"></p>
+      <button class="split-btn" id="split-btn" onclick="doSplit()">قسّم الفرق</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="s-result">
+    <div class="result-body">
+      <div class="result-top">
+        <div>
+          <div class="result-title">التقسيم</div>
+          <div class="result-meta" id="result-meta"></div>
+        </div>
+        <button class="hist-btn" onclick="showScreen('s-setup')" style="font-size:12px;">تعديل</button>
+      </div>
+      <div id="result-area"></div>
+      <div class="result-actions">
+        <button class="action-btn" onclick="showHist()">السجل</button>
+        <button class="action-btn primary" onclick="doSplit()">تقسيم جديد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="screen" id="s-hist">
+    <div class="hist-body">
+      <button class="back-btn" onclick="goBack()">← رجوع</button>
+      <div class="section-label">سجل التقسيمات</div>
+      <div id="hist-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// splash
+setTimeout(()=>document.getElementById('splash').classList.add('gone'), 900);
+
+let players = [];
+let history = [];
+let lastSplit = null;
+let prevScreen = 's-setup';
+let deferredPrompt = null;
+
+function load() {
+  try {
+    const h = localStorage.getItem('pp_h2'); if(h) history = JSON.parse(h);
+    const p = localStorage.getItem('pp_p2'); if(p) players = JSON.parse(p);
+    else players = ['','','','','','','',''];
+  } catch(e) { players = ['','','','','','','','']; }
+}
+function saveH() { try{ localStorage.setItem('pp_h2', JSON.stringify(history.slice(0,60))); }catch(e){} }
+function saveP() { try{ localStorage.setItem('pp_p2', JSON.stringify(players)); }catch(e){} }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showHist() {
+  prevScreen = document.querySelector('.screen.active').id;
+  renderHist();
+  showScreen('s-hist');
+}
+function goBack() { showScreen(prevScreen); }
+
+function renderPlayers() {
+  const list = document.getElementById('player-list');
+  list.innerHTML = '';
+  players.forEach((p,i) => {
+    const row = document.createElement('div');
+    row.className = 'player-row';
+    row.innerHTML = `
+      <div class="pnum">${i+1}</div>
+      <input type="text" value="${p}" placeholder="لاعب ${i+1}" inputmode="text"
+        oninput="players[${i}]=this.value;saveP();" />
+      ${players.length > 4 ? `<button class="rm" onclick="removePlayer(${i})">×</button>` : '<div style="width:28px"></div>'}
+    `;
+    list.appendChild(row);
+  });
+}
+function addPlayer() {
+  if(players.length >= 14) return;
+  players.push('');
+  saveP();
+  renderPlayers();
+  setTimeout(()=>{
+    const inputs = document.querySelectorAll('#player-list input');
+    inputs[inputs.length-1].focus();
+  },50);
+}
+function removePlayer(i) {
+  if(players.length <= 4) return;
+  players.splice(i,1);
+  saveP();
+  renderPlayers();
+}
+function shuffle(a) {
+  const arr=[...a];
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+function doSplit() {
+  const err = document.getElementById('err');
+  const names = players.map(p=>p.trim()).filter(p=>p.length>0);
+  if(names.length < 4){err.textContent='محتاج على الأقل ٤ لاعبين';return;}
+  if(names.length !== new Set(names).size){err.textContent='فيه أسماء متكررة!';return;}
+  err.textContent='';
+  const sh = shuffle(names);
+  const numMatches = Math.floor(sh.length/4);
+  const matches = [];
+  for(let i=0;i<numMatches;i++) matches.push([[sh[i*4],sh[i*4+1]],[sh[i*4+2],sh[i*4+3]]]);
+  const bench = sh.slice(numMatches*4);
+  lastSplit = {matches,bench,names};
+  const dateStr = new Date().toLocaleDateString('ar-EG',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  history.unshift({matches,bench,names,dateStr});
+  if(history.length>60) history.pop();
+  saveH();
+  renderResult(lastSplit);
+  showScreen('s-result');
+}
+function renderResult(split) {
+  const {matches,bench,names} = split;
+  document.getElementById('result-meta').textContent = `${names.length} لاعبين · ${matches.length} ماتش`;
+  const area = document.getElementById('result-area');
+  area.innerHTML = '';
+  matches.forEach((m,i) => {
+    const card = document.createElement('div');
+    card.className = 'match-card';
+    card.style.animationDelay = (i*0.06)+'s';
+    card.innerHTML = `
+      <div class="match-num">ماتش ${i+1}</div>
+      <div class="teams-layout">
+        <div class="team-side">
+          <div class="team-player">${m[0][0]}</div>
+          <div class="team-player">${m[0][1]}</div>
+        </div>
+        <div class="vs-circle">ضد</div>
+        <div class="team-side">
+          <div class="team-player">${m[1][0]}</div>
+          <div class="team-player">${m[1][1]}</div>
+        </div>
+      </div>
+    `;
+    area.appendChild(card);
+  });
+  if(bench.length>0) {
+    const bc = document.createElement('div');
+    bc.className = 'bench-card';
+    bc.innerHTML = `<div class="bench-label">بيستنوا</div><div class="bench-names">${bench.join(' · ')}</div>`;
+    area.appendChild(bc);
+  }
+}
+function renderHist() {
+  const list = document.getElementById('hist-list');
+  if(!history.length){list.innerHTML='<div class="hist-empty">لسه مفيش تقسيمات متحفوظة</div>';return;}
+  list.innerHTML = history.map(h=>`
+    <div class="hist-item">
+      <div class="hist-date">${h.dateStr} · ${h.names.length} لاعبين</div>
+      ${h.matches.map((m,i)=>`<div class="hist-match-line"><b>${m[0].join(' & ')}</b> <span style="color:var(--text3)">ضد</span> <b>${m[1].join(' & ')}</b></div>`).join('')}
+      ${h.bench&&h.bench.length?`<div class="hist-bench">استنى: ${h.bench.join(', ')}</div>`:''}
+    </div>
+  `).join('');
+}
+
+// PWA install
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const wrap = document.getElementById('install-wrap');
+  wrap.innerHTML = `
+    <div class="install-banner">
+      <div>
+        <div class="install-text">نزّل الأبلكيشن</div>
+        <div class="install-sub">يشتغل من غير نت</div>
+      </div>
+      <button class="install-do" onclick="doInstall()">تنزيل</button>
+    </div>
+  `;
+});
+function doInstall() {
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{
+    deferredPrompt=null;
+    document.getElementById('install-wrap').innerHTML='';
+  });
+}
+
+// Service Worker for offline
+if('serviceWorker' in navigator) {
+  const sw = `
+    const CACHE='pp-v1';
+    const FILES=['/'];
+    self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
+    self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('/')))));
+  `;
+  const blob = new Blob([sw],{type:'application/javascript'});
+  const url = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(url).catch(()=>{});
+}
+
+load();
+renderPlayers();
+</script>
+</body>
+</html>
